@@ -32,24 +32,12 @@ __idata uint8_t rgb_fn_flag = 0;      /* MO(FN) 按住标志：LED19 白色（ac
 static __idata uint8_t diag_mode = 0;  /* 1=诊断常亮，禁止灯效覆盖（放 idata：直接寻址区已满） */
 #endif
 
-/* 键位 -> LED 编号，来自 keymap.h 的 RGB_CONFIG 第一段 */
-static const __code uint8_t led_map[MATRIX_ROWS][MATRIX_COLS] = {
-    {21, 20, 19, 18, 17},
-    {16, 15, 14, 13, 0xFF},
-    {11, 10,  9,  8, 12},
-    { 7,  6,  5,  4, 0xFF},
-    { 2,  1,  0, 0xFF, 3},
-};
+/* 键位 -> LED 编号：来自 board.h 的 RGB_LED_MAP（各板不同） */
+static const __code uint8_t led_map[MATRIX_ROWS][MATRIX_COLS] = RGB_LED_MAP;
 
 /* LED 编号 -> 物理 [row][col]（led_map 的转置）：方向类灯效必须按物理位置算，
  * 此前直接拿 LED 序号当坐标，序号顺序与行列不一致导致左右/上下全乱 */
-static const __code uint8_t led_rc[LED_COUNT][2] = {
-    {4, 2}, {4, 1}, {4, 0}, {4, 4},            /* LED0..3 */
-    {3, 3}, {3, 2}, {3, 1}, {3, 0},            /* LED4..7 */
-    {2, 3}, {2, 2}, {2, 1}, {2, 0}, {2, 4},    /* LED8..12 */
-    {1, 3}, {1, 2}, {1, 1}, {1, 0},            /* LED13..16 */
-    {0, 4}, {0, 3}, {0, 2}, {0, 1}, {0, 0},    /* LED17..21 */
-};
+static const __code uint8_t led_rc[LED_COUNT][2] = RGB_LEDS_RC;
 
 static void hsv2rgb(uint8_t h, uint8_t s, uint8_t v, __idata uint8_t *out) {
     uint16_t hh = (uint16_t)h * 6;
@@ -182,7 +170,7 @@ void rgb_tick(void) {
         hsv2rgb(base, cfg.sat, cfg.val, rgb);
         leds[i].g = rgb[1]; leds[i].r = rgb[0]; leds[i].b = rgb[2];  /* hsv 出 R,G,B；WS2812 上线 GRB，曾把 R 写进 G 槽→红显绿 */
     }
-    if (rgb_fn_flag) { leds[18].g = leds[18].r = leds[18].b = 60; }  /* FN 按住：仅 LED19（0-based 18，用户从 1 数）白色 */
+    if (rgb_fn_flag) { leds[RGB_FN_LED].g = leds[RGB_FN_LED].r = leds[RGB_FN_LED].b = 60; }  /* FN 按住：该板指定灯白色 */
     neopixel_show_P1_0((__xdata uint8_t *)leds, LED_COUNT * 3);
     dirty = 0;
 }

@@ -15,6 +15,23 @@ python verify.py                     # 静态校验（编解码往返 + 向量�
 
 工具链复用 `../toolchain`。hex 用 WCHISPTool 烧录。
 
+### 多板（--board）
+
+同一套 `src/` 服务多块板，板级差异全部落在 `boards/<id>_config.h` 与
+`boards/<id>_board.h`（矩阵引脚、键表、灯表、USB PID）。`--board` 缺省即
+DS22Lite，行为与单板时期一致；各板 PID：DS22=0x4A51、DS17=0x4A52、DS21=0x4A53。
+
+```bash
+python build.py  --clean --board DS17Lite   # -> build/DS17Lite_v2.hex（17 键 / 17 灯）
+python build.py  --clean --board DS21Lite   # -> build/DS21Lite_v2.hex（22 键 / 21 灯，BACK 无灯）
+python verify.py --board DS17Lite
+python verify.py --board DS21Lite
+```
+
+> 注：DS22Lite 的 `--rollback` 基线数字锁（13781/583/33453）与 `--diag` 溢出为
+> 历史遗留，与本次多板改造无关——重构前后 DS22 默认档 hex/mem 字节级完全一致。
+
+
 > **烧录 `build/*.hex`（补洞版）**。SDCC 的 ihx 写文件会跳过值为 0x00 的字节，
 > 在 hex 里留下地址空洞；烧录工具遇到空洞通常填 0xFF（擦除态），那就不是 NOP 了。
 > `build.py` 会按链接器真实镜像把空洞补成 0x00 再输出，原始输出保留为
@@ -80,9 +97,9 @@ CH552 唯一能像 EEPROM 反复改写（不需先擦）的非易失存储是 **
 
 ## 目录
 
-- `build.py` / `verify.py` —— 构建与校验
-- `config.h` —— 引脚、USB VID/PID（v2 用 **0x4A51**）、功能开关、DataFlash 分区
-- `board.h` —— 4 层默认键表 + 灯位
+- `build.py` / `verify.py` —— 构建与校验（均支持 `--board <id>`，缺省 DS22Lite）
+- `config.h` / `board.h` —— dispatcher，按 `-DBOARD_<id>` 选下面各板头（缺省 DS22Lite）
+- `boards/<id>_config.h` / `boards/<id>_board.h` —— 各板引脚、键表、灯表、USB PID（DS22Lite / DS17Lite / DS21Lite）
 - `src/v2_keycodes.h` —— 自定义键码（数值与 QMK 一致，旧 VIA 键码不错位）
 - `src/keymap.c` —— 变长键码编解码 + XRAM 展开缓存 + VIA 线性偏移
 - `src/action.c` —— 层切换 / 修饰键解码 / 宏回放 / 鼠标 / FCODE / 拨盘

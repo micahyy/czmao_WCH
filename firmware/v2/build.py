@@ -30,16 +30,34 @@ LIB_SDCC = TC / "sdcc" / "lib" / "large_int_calc_stack_auto"
 NO_PERSIST = "--no-persist" in sys.argv
 ROLLBACK = "--rollback" in sys.argv
 DIAG = "--diag" in sys.argv
+
+# 多板：--board <id> 选择 boards/ 下的 config/board 头（默认 DS22Lite，行为不变）
+BOARDS = {
+    "DS22Lite": ("DS22Lite_v2", None),
+    "DS17Lite": ("DS17Lite_v2", "BOARD_DS17LITE"),
+    "DS21Lite": ("DS21Lite_v2", "BOARD_DS21LITE"),
+}
+BOARD = "DS22Lite"
+if "--board" in sys.argv:
+    _bi = sys.argv.index("--board")
+    if _bi + 1 >= len(sys.argv):
+        print("[FAIL] --board 需要跟板名")
+        raise SystemExit(2)
+    BOARD = sys.argv[_bi + 1]
+if BOARD not in BOARDS:
+    print("[FAIL] 未知 --board: %s（可选 %s）" % (BOARD, ", ".join(BOARDS)))
+    raise SystemExit(2)
+BASE, BOARD_DEF = BOARDS[BOARD]
 if ROLLBACK:
-    OUT = "DS22Lite_v2_rollback"
+    OUT = BASE + "_rollback"
 elif NO_PERSIST:
-    OUT = "DS22Lite_v2_nopersist"
+    OUT = BASE + "_nopersist"
 elif DIAG:
-    OUT = "DS22Lite_v2_diag"
+    OUT = BASE + "_diag"
 else:
-    OUT = "DS22Lite_v2"
+    OUT = BASE
 BUILD = ROOT / "build"
-OBJ = BUILD / "obj"
+OBJ = BUILD / ("obj_%s" % BOARD)   # 每板独立：避免跨板复用含 config 的 .rel
 
 INCS = [ROOT, ROOT / "src", ROOT / "src" / "usb", CORE_DIR,
         VAR_DIR, VAR_DIR / "include", WS2812_DIR, WS2812_TPL, INC_SDCC]
@@ -53,6 +71,9 @@ CFLAGS = [
     "-DUSER_USB_RAM=266",
     "--include", "Arduino.h",
 ] + ["-I" + str(p) for p in INCS]
+
+if BOARD_DEF:
+    CFLAGS.append("-D" + BOARD_DEF)
 
 
 def run(cmd: list) -> subprocess.CompletedProcess:
@@ -175,7 +196,7 @@ def compile_one(src: Path, tag: str, errors: list, extra: list | None = None) ->
 
 
 def main() -> int:
-    print("DS22Lite v2 (no-QMK) -> build/%s.hex" % OUT)
+    print("%s v2 (no-QMK) -> build/%s.hex" % (BOARD, OUT))
     if "--clean" in sys.argv and BUILD.exists():
         for p in (BUILD / (OUT + ".ihx"), BUILD / (OUT + ".hex"),
                   BUILD / (OUT + "_sdcc.hex"), BUILD / (OUT + ".mem"),

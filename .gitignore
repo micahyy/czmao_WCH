@@ -8,3 +8,7 @@ Thumbs.db
 firmware/v2/build/*
 !firmware/v2/build/DS22Lite_v2.hex
 !firmware/v2/build/DS22Lite_v2.mem
+!firmware/v2/build/DS17Lite_v2.hex
+!firmware/v2/build/DS17Lite_v2.mem
+!firmware/v2/build/DS21Lite_v2.hex
+!firmware/v2/build/DS21Lite_v2.mem

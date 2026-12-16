@@ -3,10 +3,33 @@
 """v2 固件静态校验：编解码往返 / 默认键表容量 / 资源占用 / 命令号一致性。"""
 from __future__ import annotations
 import re
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 ok = fail = 0
+
+# 多板：--board 选择校验对象（默认 DS22Lite，与单板时期一致）。
+# 每板的矩阵维度 / 灯数 / 物理空位 / 产物基名集中在此，verify 只按表取值。
+BOARDS = {
+    "DS22Lite": {"rows": 5, "cols": 5, "leds": 22, "layers": 4, "cap": 48,
+                 "empty": {(1, 4), (3, 4), (4, 3)}, "base": "DS22Lite_v2"},
+    "DS17Lite": {"rows": 5, "cols": 4, "leds": 17, "layers": 4, "cap": 48,
+                 "empty": {(2, 0), (4, 0), (4, 1)}, "base": "DS17Lite_v2"},
+    "DS21Lite": {"rows": 6, "cols": 4, "leds": 21, "layers": 4, "cap": 48,
+                 "empty": {(5, 2), (5, 3)}, "base": "DS21Lite_v2"},
+}
+BOARD = "DS22Lite"
+if "--board" in sys.argv:
+    _bi = sys.argv.index("--board")
+    BOARD = sys.argv[_bi + 1] if _bi + 1 < len(sys.argv) else ""
+if BOARD not in BOARDS:
+    print("[FAIL] 未知 --board: %r（可选 %s）" % (BOARD, ", ".join(BOARDS)))
+    raise SystemExit(2)
+BOARD_INFO = BOARDS[BOARD]
+ROWS, COLS = BOARD_INFO["rows"], BOARD_INFO["cols"]
+LAYERS, CELLS = BOARD_INFO["layers"], BOARD_INFO["rows"] * BOARD_INFO["cols"]
+DF_CAP = BOARD_INFO["cap"]
 
 
 def chk(cond: bool, msg: str) -> None:
@@ -46,16 +69,18 @@ def dec(b: list[int]) -> tuple[int, int]:
     return 0, 1
 
 
-EMPTY = {(1, 4), (3, 4), (4, 3)}   # 与 config.h IS_EMPTY_CELL 一致
+EMPTY = BOARD_INFO["empty"]   # 与 <board>_config.h IS_EMPTY_CELL 一致
 
 
-def delta_roundtrip(mods: dict, cap: int = 48):
+def delta_roundtrip(mods: dict, cap: int = None):
     """模拟 keymap.c 的差量编码/解码（默认值一律取 0），返回 (是否无损, blob 长度或 None)。"""
+    if cap is None:
+        cap = DF_CAP
     blob = [0xA5]
-    for l in range(4):                                   # LAYER_COUNT
+    for l in range(LAYERS):
         cnt_pos = len(blob); blob.append(0); cnt = 0
-        for r in range(5):
-            for c in range(5):
+        for r in range(ROWS):
+            for c in range(COLS):
                 if (r, c) in EMPTY:
                     continue
                 kc = mods.get((l, r, c), 0)
@@ -63,12 +88,12 @@ def delta_roundtrip(mods: dict, cap: int = 48):
                     continue                             # == 出厂默认，不存
                 if len(blob) + 4 > cap:
                     return False, None                   # 溢出：放弃持久化（不越界写宏区）
-                blob.append(r * 5 + c); blob += enc(kc); cnt += 1
+                blob.append(r * COLS + c); blob += enc(kc); cnt += 1
         blob[cnt_pos] = cnt
     i = 1; got = {}
     if blob[0] != 0xA5:
         return False, len(blob)
-    for l in range(4):
+    for l in range(LAYERS):
         if i >= cap:
             return False, len(blob)
         cnt = blob[i]; i += 1
@@ -76,12 +101,12 @@ def delta_roundtrip(mods: dict, cap: int = 48):
             if i >= cap:
                 return False, len(blob)
             pos = blob[i]; i += 1
-            if pos >= 25 or i >= cap:
+            if pos >= CELLS or i >= cap:
                 return False, len(blob)
             kc, used = dec(blob[i:i + 3]); i += used
             if i > cap:
                 return False, len(blob)
-            r, c = pos // 5, pos % 5
+            r, c = pos // COLS, pos % COLS
             if (r, c) in EMPTY:
                 continue
             got[(l, r, c)] = kc
@@ -131,24 +156,28 @@ def main() -> int:
 
     print("=== 键表差量存储编解码往返 ===")
     ok0, n0 = delta_roundtrip({})
-    chk(ok0 and n0 == 5, "出厂默认差量为空，仅 %sB（KM_MARK+4个0）=> 腾出宏区" % n0)
-    m1 = {(0, 0, 0): 0x04, (0, 4, 0): 0x7E05, (1, 3, 0): 0x011B, (2, 0, 0): 0x7701}
+    chk(ok0 and n0 == 1 + LAYERS, "出厂默认差量为空，仅 %sB（KM_MARK+%d个0）=> 腾出宏区" % (n0, LAYERS))
+    m1 = {(0, 0, 0): 0x04, (0, ROWS - 1, 0): 0x7E05, (1, min(3, ROWS - 1), 0): 0x011B, (2, 0, 0): 0x7701}
     ok1, _ = delta_roundtrip(m1)
     chk(ok1, "混合 1B/2B/3B 键码的改动无损往返（含宏键 0x77xx）")
-    ok2, _ = delta_roundtrip({(0, 1, 4): 0x1C})           # 落在物理空位：应被丢弃
+    _ec = tuple(sorted(EMPTY)[0])
+    ok2, _ = delta_roundtrip({(0, _ec[0], _ec[1]): 0x1C})   # 落在物理空位：应被丢弃
     chk(ok2, "改动落在物理空位不破坏往返")
-    many = {(l, r, c): 0x1234 for l in range(4) for r in range(5) for c in range(5)}
+    many = {(l, r, c): 0x1234 for l in range(LAYERS) for r in range(ROWS) for c in range(COLS)}
     okm, nm = delta_roundtrip(many)
-    chk(nm is None or okm, "改动超出 48B 上限时安全放弃（返回不持久化，绝不越界）")
+    chk(nm is None or okm, "改动超出 %dB 上限时安全放弃（返回不持久化，绝不越界）" % DF_CAP)
 
     print("=== 源码一致性 ===")
     km = (ROOT / "src/keymap.c").read_text(encoding="utf-8")
-    cfg = (ROOT / "config.h").read_text(encoding="utf-8")
-    board = (ROOT / "board.h").read_text(encoding="utf-8")
+    cfg = (ROOT / ("boards/%s_config.h" % BOARD)).read_text(encoding="utf-8")
+    board = (ROOT / ("boards/%s_board.h" % BOARD)).read_text(encoding="utf-8")
     chk("((uint16_t)in[2] << 8) | in[1]" in km, "3B 解码高低字节顺序正确")
     chk("#define DF_KEYMAP_CAP" in cfg and "DF_OFF_KEYMAP" in cfg, "DataFlash 分区宏齐全")
-    chk(all(("#define LAYER_%d " % i) in board for i in range(4)), "board.h 有 4 层默认键表")
-    chk("RGB_LED_COUNT           22" in cfg, "22 颗灯配置")
+    chk(all(("#define LAYER_%d " % i) in board for i in range(LAYERS)), "board.h 有 %d 层默认键表" % LAYERS)
+    m_led = re.search(r"#define\s+RGB_LED_COUNT\s+(\d+)", cfg)
+    chk(m_led and int(m_led.group(1)) == BOARD_INFO["leds"], "%d 颗灯配置" % BOARD_INFO["leds"])
+    chk("#define RGB_LED_MAP" in board and "#define RGB_LEDS_RC" in board and "#define RGB_FN_LED" in board,
+        "board.h 含本板灯表 RGB_LED_MAP/RGB_LEDS_RC/RGB_FN_LED")
     rgb = (ROOT / "src/rgb.c").read_text(encoding="utf-8")
     hid = (ROOT / "src/usb/USBHID.c").read_text(encoding="utf-8")
     chk("if (!usb_configured()) return;" in rgb and "UsbConfig != 0" in hid,
@@ -179,7 +208,8 @@ def main() -> int:
         "链接 code-size 统一 14336（宏迁 DataFlash 后不再保留 CodeFlash 顶端区）")
 
     print("=== 产物 ===")
-    for name in ("DS22Lite_v2", "DS22Lite_v2_rollback", "DS22Lite_v2_diag"):
+    base = BOARD_INFO["base"]
+    for name in (base, base + "_rollback", base + "_diag"):
         hexf = ROOT / ("build/%s.hex" % name)
         memf = ROOT / ("build/%s.mem" % name)
         if not memf.exists():
@@ -250,6 +280,7 @@ def check_baseline() -> None:
 
 if __name__ == "__main__":
     rc = main()
-    check_baseline()
-    print("\nTOTAL: %s（%d pass / %d fail）" % ("ALL PASS" if fail == 0 else "FAIL", ok, fail))
+    if BOARD == "DS22Lite":
+        check_baseline()   # 回退基线的硬数字只对 DS22Lite 成立（其它板不回归这个基线）
+    print("\nTOTAL[%s]: %s（%d pass / %d fail）" % (BOARD, "ALL PASS" if fail == 0 else "FAIL", ok, fail))
     raise SystemExit(1 if (fail or rc) else 0)
