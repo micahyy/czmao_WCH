@@ -36,6 +36,10 @@
 #define MACRO_COUNT             8
 #define MACRO_LEN               8
 #define TAP_DANCE_COUNT         5
+/* DS21Lite 无拨盘，禁用 DIAL 以省 ROM */
+#define NO_DIAL
+/* DS21Lite 的 NUM 键用 LT(1, KC_NUM)（轻按 NumLock / 长按切层 1），启用 LT 状态机 */
+#define ENABLE_LAYER_TAP
 
 /* 空位：(5,2) (5,3) 物理不装键（BACK(2,0) 是有效键，不算空位） */
 #define IS_EMPTY_CELL(r, c)     (((r) == 5 && (c) == 2) || ((r) == 5 && (c) == 3))

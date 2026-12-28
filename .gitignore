@@ -1,14 +1,32 @@
-# Python / OS
+# ---- Python ----
 __pycache__/
-*.pyc
+*.py[cod]
+.venv/
+venv/
+
+# ---- 构建输出目录（整目录不入库；发布 hex 走 GitHub Releases）----
+# 若你想把发布 hex 提交进仓库，删掉这两行即可
+firmware/build/
+firmware/v2/build/
+
+# ---- 开发期探针 / scratch ----
+_p_*
+ch55xduino_tmp.asm
+
+# ---- 打包快照（旧 zip，勿入库）----
+czmao_WCH_source.zip
+
+# ---- 编辑器 / 操作系统 ----
+.vscode/
+.idea/
+*.swp
 .DS_Store
 Thumbs.db
+desktop.ini
 
-# Firmware v2 build outputs (release hex + mem are intentionally tracked)
-firmware/v2/build/*
-!firmware/v2/build/DS22Lite_v2.hex
-!firmware/v2/build/DS22Lite_v2.mem
-!firmware/v2/build/DS17Lite_v2.hex
-!firmware/v2/build/DS17Lite_v2.mem
-!firmware/v2/build/DS21Lite_v2.hex
-!firmware/v2/build/DS21Lite_v2.mem
+# ---- 日志 / EDA 缓存 ----
+*.log
+fusion360/export/_*_cache/
+
+# ���鵵�ķ����ز���תĿ¼��hex/3mf �ȣ�����⣩
+_inbox/

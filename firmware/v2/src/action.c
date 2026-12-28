@@ -55,6 +55,17 @@ static __xdata uint8_t  play_phase;
 /* ---- 拨盘/鼠标累积 -------------------------------------------------------- */
 static __idata int8_t dial_accum = 0;
 
+/* ---- LT (Layer Tap) 状态（仅 DS21Lite 等用到 LT 的板编译）----------------
+ * 共享 src：LT 只在键表真正用到 LT(...) 的板才编入，避免不用 LT 的板
+ * （如 DS22Lite，FN 用 MO(1)）为它白付 ROM 而顶满链接上限。 */
+#ifdef ENABLE_LAYER_TAP
+static __idata uint8_t lt_state;       /* 0=idle 1=pending 2=active */
+static __idata uint8_t lt_layer;
+static __idata uint8_t lt_tap;
+static __idata uint8_t lt_count;       /* 每 tick -1，到 0 触发长按 */
+#define LT_TAP_TICKS 40   /* 40 * DEBOUNCE_MS(5ms) = 200ms */
+#endif
+
 /* 恢复出厂时给宏填默认（可从 VIA/服务器改） */
 void action_init(void) {
     memset(pressed_kc, 0, sizeof(pressed_kc));
@@ -104,9 +115,13 @@ static void press_code(uint16_t kc) {
         if (u >= 7 && u <= 11) {                /* TD0..TD4：已移除，无动作 */
             return;
         }
+#ifdef NO_DIAL
+        if (u <= 2) return;  /* DIAL 禁用，直接吃掉 */
+#else
         if (u == 0) { host_dial_send(-1); return; }        /* DIAL_CCW */
         if (u == 2) { host_dial_send(1);  return; }        /* DIAL_CW */
         if (u == 1) { host_mouse_button(3, true); return; }/* DIAL_BUTTON */
+#endif
         /* RGB 控制 u=12..20（Mode/Hue±/Sat±/Val±/Spd±，曾误写 12..18 漏掉 Spd） */
         if (u >= 12 && u <= 20) { rgb_key_action((uint8_t)(u - 12)); return; }
         return;
@@ -118,6 +133,15 @@ static void press_code(uint16_t kc) {
         play_next_ms = millis();
         return;
     }
+#ifdef ENABLE_LAYER_TAP
+    if ((kc & 0xF000) == 0x4000) {
+        lt_layer = (uint8_t)((kc >> 8) & 0x0F);
+        lt_tap = (uint8_t)kc;
+        lt_count = LT_TAP_TICKS;
+        lt_state = 1;
+        return;
+    }
+#endif
     if (hi == 0x52) { /* 层切换预留 0x52xx：TO(n)/MO(n) */
         if (lo <= 3) { base_layer = lo; layer_changed = true; }
         return;
@@ -169,10 +193,28 @@ static void release_code(uint16_t kc) {
         if (u >= 7 && u <= 11) { /* TD 已移除 */
             return;
         }
+#ifdef NO_DIAL
+        return;
+#else
         if (u == 1) { host_mouse_button(3, false); return; }
         return;
+#endif
     }
     if (kc >= KC_M0 && kc <= KC_M7) return;
+#ifdef ENABLE_LAYER_TAP
+    if ((kc & 0xF000) == 0x4000) {
+        if (lt_state == 2) {
+            momentary_mask &= ~(1 << lt_layer);
+            rgb_fn_flag = 0;
+            layer_changed = true;
+        } else if (lt_state == 1) {
+            host_keyboard_set(lt_tap, 1);
+            host_keyboard_set(lt_tap, 0);
+        }
+        lt_state = 0;
+        return;
+    }
+#endif
     if (kc >= QK_MODS && kc <= QK_MODS_MAX) { handle_mods(kc, 0); return; }
     if (kc >= 0x00D1 && kc <= 0x00D8) { host_mouse_button((uint8_t)(kc - 0x00D1), false); return; }
     if (kc >= 0x00A5 && kc <= 0x00DF) return;   /* 与 press_code 同步拦截（鼠标移动/滚轮、consumer 无松开动作） */
@@ -224,6 +266,14 @@ void action_tick(void) {
         }
     }
     /* TD 已整链路移除 */
+#ifdef ENABLE_LAYER_TAP
+    if (lt_state == 1 && --lt_count == 0) {
+        momentary_mask |= (1 << lt_layer);
+        rgb_fn_flag = 1;
+        lt_state = 2;
+        layer_changed = true;
+    }
+#endif
     if (layer_changed) { rgb_set_layer(current_layer()); layer_changed = false; }
     rgb_tick();
 }

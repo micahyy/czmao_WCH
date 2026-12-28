@@ -28,12 +28,11 @@ static __idata uint8_t layer_hue = 0;
 static __idata uint16_t tick_count = 0;
 static __idata uint8_t dirty = 1;
 __idata uint8_t rgb_fn_flag = 0;      /* MO(FN) 按住标志：LED19 白色（action.c 直接赋值，不开函数省 ROM） */
-#ifdef DIAG
-static __idata uint8_t diag_mode = 0;  /* 1=诊断常亮，禁止灯效覆盖（放 idata：直接寻址区已满） */
-#endif
 
-/* 键位 -> LED 编号：来自 board.h 的 RGB_LED_MAP（各板不同） */
+/* 键位 -> LED 编号：来自 board.h 的 RGB_LED_MAP（各板不同），保留备查 */
+#if 0  /* led_map 未被任何函数引用，关链接省 ROM */
 static const __code uint8_t led_map[MATRIX_ROWS][MATRIX_COLS] = RGB_LED_MAP;
+#endif
 
 /* LED 编号 -> 物理 [row][col]（led_map 的转置）：方向类灯效必须按物理位置算，
  * 此前直接拿 LED 序号当坐标，序号顺序与行列不一致导致左右/上下全乱 */
@@ -125,30 +124,9 @@ uint8_t rgb_get_value(uint8_t channel) {
     }
 }
 
-/* 诊断指示（仅 --diag 诊断档编译，避免污染正常档的基线规格）：
- * 0 = 熄灭并恢复灯效；1 = 蓝(b)；2 = 绿(g)；3 = 白(g+r+b)。
- * 单通道按位点亮，不查表，省 ROM。
- * 诊断态下 rgb_tick() 直接返回，灯不会被正常灯效覆盖，读到的颜色即状态。 */
-#ifdef DIAG
-void rgb_diag(uint8_t mode) {
-    __idata uint8_t i;                   /* idata 局部：不占已满的直接寻址 OSEG */
-    if (mode > 3) mode = 0;
-    diag_mode = (mode != 0);
-    for (i = 0; i < LED_COUNT; i++) {
-        leds[i].g = (mode & 0x02) ? 32 : 0;
-        leds[i].r = (mode & 0x04) ? 32 : 0;
-        leds[i].b = (mode & 0x01) ? 32 : 0;
-    }
-    neopixel_show_P1_0((__xdata uint8_t *)leds, LED_COUNT * 3);
-}
-#endif
-
 void rgb_tick(void) {
     uint8_t i, r, c, anim;
     __idata uint8_t rgb[3];            /* hsv2rgb 形参是 idata 指针 */
-#ifdef DIAG
-    if (diag_mode) return;               /* 诊断常亮时不被灯效覆盖 */
-#endif
     /* 枚举完成前禁止刷新 WS2812：一帧要关全局中断 ~700µs，
      * 会打断 USB 枚举事务，导致主机完全不识别设备 */
     if (!usb_configured()) return;

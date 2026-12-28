@@ -1,0 +1,17 @@
+硬件设计许可 / Hardware License — CC BY 4.0
+
+本仓库的硬件设计资料（原理图 / PCB / Gerber / BOM / 外壳 CAD / 3D 模型，位于
+`pcb/`、`case/`、`fusion360/`、`ds17lite/`、`ds21lite/`、`ds22lite/`）以
+**Creative Commons Attribution 4.0 International (CC BY 4.0)** 授权。
+
+你可以自由地：
+- 复制、 redistribute、演绎（用于生产 PCB、外壳等商业用途亦可），
+前提是指明出处（Attribution）：注明来自 czmao_WCH 并链接本仓库。
+
+完整法律条文见：https://creativecommons.org/licenses/by/4.0/legalcode
+通俗说明（Deed）见：https://creativecommons.org/licenses/by/4.0/deed.zh
+
+署名建议 / Suggested attribution:
+  "CZMao DS-series hardware, czmao_WCH — https://github.com/micahyy/czmao_WCH, licensed CC BY 4.0."
+
+注：软件/固件源码不在此许可范围内，见根目录 `LICENSE`（MIT）。

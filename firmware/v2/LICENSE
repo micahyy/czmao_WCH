@@ -1,0 +1,6 @@
+固件 v2 源码（本目录）以 **MIT License** 授权，全文见仓库根目录 `LICENSE`。
+
+Copyright (c) 2026 czmao_WCH contributors
+
+注意：本固件静态链接 ch55xduino core（LGPL-2.1，位于 `../toolchain/`）。MIT 仅授权本目录
+自写代码；ch55xduino core 与 SDCC 运行时仍受各自 LGPL/GPL 约束，随附源码与归属见根 `NOTICE.md`。

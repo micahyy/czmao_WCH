@@ -2,17 +2,16 @@
 /* ============================================================================
  * DS17Lite v2 —— 4 层出厂默认键表 + 灯位映射（17 键 / 17 灯）
  *
- * 电气矩阵（r=ROW 0..4，c=COL 0..3），键码按网表丝印填，VIA 可任意改：
+ * 电气矩阵（r=ROW 0..4，c=COL 0..3），依据 Netlist_DS17Lite 反推：
  *        col0    col1    col2    col3
  * row0   P-      NUM     P/      P*
  * row1   P+      P7      P8      P9
  * row2   --      P4      P5      P6      (2,0) 空位
- * row3   FN      P1      P2      P3      FN 实体键丝印 P0，电气在 (3,0)
+ * row3   FN      P1      P2      P3      FN 实体键丝印是 P0，做 MO(1)
  * row4   --      --      PDOT    PENT    (4,0)(4,1) 空位
  *
- * 灯链（DIN 首进 RGB5=逻辑 0）：
- *   0=NUM 1=P/ 2=P* 3=P- 4=P7 5=P8 6=P9 7=P+ 8=P4 9=P5 10=P6
- *   11=P1 12=P2 13=P3 14=PENT 15=P0(FN) 16=PDOT
+ * 灯链（DIN 首进 RGB5=逻辑 0，RGB n = 逻辑 n-1）：17 颗；NO_LED 只落在
+ *   3 个物理空位 (2,0)(4,0)(4,1)。
  * ==========================================================================*/
 #include "src/v2_keycodes.h"
 
@@ -45,17 +44,18 @@
    {RGB_SAI_U,    RGB_SAD_U,  RGB_VAI_U,  RGB_VAD_U},        \
    {KC_NO,        RGB_SPI_U,  RGB_SPD_U,  KC_MS_UP},         \
    {KC_TO_0,      KC_MS_BTN1, KC_MS_BTN2, KC_MS_BTN3},       \
-   {KC_NO,        KC_NO,      KC_MS_WH_UP, KC_MS_DOWN},      \
+   {KC_NO,        KC_NO,      KC_MS_WH_UP,KC_MS_WH_DOWN},    \
 }
 
 #define KEY_MAPS { LAYER_0, LAYER_1, LAYER_2, LAYER_3, }
 
 #define NO_LED  0xFF
 
+/* 键位 -> LED 编号（[row][col]） */
 #define RGB_LED_MAP {                                        \
     { 3,  0,  1,  2},                                        \
     { 7,  4,  5,  6},                                        \
-    {NO_LED,  8,  9, 10},                                    \
+    {NO_LED, 8,  9, 10},                                     \
     {15, 11, 12, 13},                                        \
     {NO_LED, NO_LED, 16, 14},                                \
 }
@@ -65,11 +65,11 @@
     {0, 1}, {0, 2}, {0, 3}, {0, 0},                          \
     {1, 1}, {1, 2}, {1, 3}, {1, 0},                          \
     {2, 1}, {2, 2}, {2, 3},                                  \
-    {3, 1}, {3, 2}, {3, 3},                                  \
-    {4, 3}, {3, 0}, {4, 2},                                  \
+    {3, 1}, {3, 2}, {3, 3}, {4, 3},                          \
+    {3, 0}, {4, 2},                                          \
 }
 
-#define RGB_FN_LED  15        /* FN 键 (3,0) 那颗灯 */
+#define RGB_FN_LED  15        /* FN 键 (3,0) 那颗灯（丝印 P0 = RGB20） */
 
 #define RGB_MODE_DEFAULT    3
 #define RGB_HUE_DEFAULT     120

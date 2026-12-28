@@ -1,0 +1,39 @@
+name: build
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  firmware:
+    # SDCC/ch55xduino 随附为 Windows 二进制，用 Windows runner 免额外安装
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - name: Build & verify DS22Lite
+        working-directory: firmware/v2
+        run: |
+          python build.py --clean
+          python build.py --clean --rollback
+          python verify.py
+      - name: Build & verify DS21Lite
+        working-directory: firmware/v2
+        run: |
+          python build.py --clean --board DS21Lite
+          python verify.py --board DS21Lite
+      - name: Build & verify DS17Lite
+        working-directory: firmware/v2
+        run: |
+          python build.py --clean --board DS17Lite
+          python verify.py --board DS17Lite
+      - name: Upload hex artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: czmao-v2-hex
+          path: firmware/v2/build/*.hex
+          if-no-files-found: error

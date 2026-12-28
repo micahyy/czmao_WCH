@@ -54,6 +54,9 @@ enum v2_user_keycodes {
 /* 编码用：C(kc) = 左 Ctrl + kc（与 QMK LCTL 数值一致） */
 #define C(kc)                   (0x0100 | (kc))
 
+/* Layer Tap：轻按=kc，长按=切到 layer */
+#define LT(layer, kc)           (0x4000 | ((layer) << 8) | (kc))
+
 /* F13..F21 用 keycodes.h 里的标值（0x68..0x70）。
  * 这里曾经重定义成 0x46..0x4E —— 那是 PRINT/SCRLK/PAUSE/INSERT/HOME/PGUP/
  * DEL/END/PGDN 的地盘，press_code 的 F13..F21→鼠标劫持会把整个导航键区

@@ -1,0 +1,59 @@
+name: "缺陷报告 / Bug report"
+description: "报告固件、构建或硬件问题 / Report a firmware, build or hardware issue"
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        先确认已读过 `CONTRIBUTING.md`。请尽量按模板填写，方便复现。
+  - type: dropdown
+    id: board
+    attributes:
+      label: 板子 / Board
+      options: [DS22Lite, DS21Lite, DS17Lite, 其它/Other]
+    validations:
+      required: true
+  - type: dropdown
+    id: firmware
+    attributes:
+      label: 固件线 / Firmware line
+      options: ["firmware/ (QMK Lite)", "firmware/v2 (轻量版)"]
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: 版本 / Version
+      description: tag、commit 或 hex 文件名
+  - type: input
+    id: os
+    attributes:
+      label: 主机系统 / Host OS
+      placeholder: "Windows 11 26H2 / macOS / Linux"
+  - type: textarea
+    id: what
+    attributes:
+      label: 现象 / What happened
+      description: 出现了什么、USB 是否枚举、灯是否有反应
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤 / Steps to reproduce
+      placeholder: |
+        1. 烧录 build/xxx.hex
+        2. 插入 USB
+        3. 打开 VIA …
+    validations:
+      required: true
+  - type: textarea
+    id: expect
+    attributes:
+      label: 期望 / Expected
+  - type: textarea
+    id: logs
+    attributes:
+      label: 构建/校验输出 / Build & verify output
+      description: build.py / verify.py 的关键日志，可粘贴
+      render: text

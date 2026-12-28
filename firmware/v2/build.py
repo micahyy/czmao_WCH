@@ -29,7 +29,6 @@ LIB_SDCC = TC / "sdcc" / "lib" / "large_int_calc_stack_auto"
 
 NO_PERSIST = "--no-persist" in sys.argv
 ROLLBACK = "--rollback" in sys.argv
-DIAG = "--diag" in sys.argv
 
 # 多板：--board <id> 选择 boards/ 下的 config/board 头（默认 DS22Lite，行为不变）
 BOARDS = {
@@ -52,8 +51,6 @@ if ROLLBACK:
     OUT = BASE + "_rollback"
 elif NO_PERSIST:
     OUT = BASE + "_nopersist"
-elif DIAG:
-    OUT = BASE + "_diag"
 else:
     OUT = BASE
 BUILD = ROOT / "build"
@@ -261,15 +258,12 @@ def main() -> int:
     # 3) v2 自有源码
     print("[3/4] 编译 v2 源码 ...")
     # --no-persist：排除持久化模块（对照档）；--rollback：完全回退到加持久化之前
-    # --diag：完整版 + 自带诊断指示（蓝/绿/白 + 上电按住键跳过持久化）
     skip_persist = NO_PERSIST or ROLLBACK
     v2_defines = []
     if ROLLBACK:
         v2_defines = ["-DROLLBACK"]
     elif NO_PERSIST:
         v2_defines = ["-DNO_PERSIST"]
-    elif DIAG:
-        v2_defines = ["-DDIAG"]
     for src in sorted((ROOT / "src").rglob("*.c")):
         if skip_persist and src.name == "persist.c":
             continue

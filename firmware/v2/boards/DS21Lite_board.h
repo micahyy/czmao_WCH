@@ -8,8 +8,10 @@
  * row1   HOME    P7      P8      P9
  * row2   BACK    P4      P5      P6      BACK 有键无灯
  * row3   P-      P1      P2      P3
- * row4   FN      P0      PDOT    PENT    FN 实体键丝印 P+，电气在 (4,0)
+ * row4   P+      P0      PDOT    PENT
  * row5   PGUP    PGDN    --      --      (5,2)(5,3) 空位
+ *
+ * FN 键位：(0,1) NUM 做 LT(1, KC_NUM)——轻按 NumLock，长按切层 1。
  *
  * 灯链（DIN 首进 RGB1=逻辑 0，RGB n = 逻辑 n-1）：21 颗；NO_LED 落在
  *   无灯键 BACK(2,0) 与 2 个物理空位 (5,2)(5,3)。
@@ -17,39 +19,39 @@
 #include "src/v2_keycodes.h"
 
 #define LAYER_0 {                                            \
-   {KC_DEL,   KC_NUM,   KC_PSLS,  KC_PAST},                  \
+   {KC_DEL,   LT(1, KC_NUM), KC_PSLS,  KC_PAST},                  \
    {KC_HOME,  KC_P7,    KC_P8,    KC_P9},                    \
    {KC_BSPC,  KC_P4,    KC_P5,    KC_P6},                    \
    {KC_PMNS,  KC_P1,    KC_P2,    KC_P3},                    \
-   {KC_MO_1,  KC_P0,    KC_PDOT,  KC_PENT},                  \
+   {KC_PPLS,  KC_P0,    KC_PDOT,  KC_PENT},                  \
    {KC_PGUP,  KC_PGDN,  KC_NO,    KC_NO},                    \
 }
 
 #define LAYER_1 {                                            \
-   {KC_TO_0,  KC_MUTE,  KC_VOLD,  KC_VOLU},                  \
+   {KC_TO_0,  KC_MO_1,  KC_VOLD,  KC_VOLU},                  \
    {KC_UP,    KC_PGUP,  KC_PGDN,  KC_BSPC},                  \
    {KC_LEFT,  KC_HOME,  KC_END,   KC_ENT},                   \
    {KC_DOWN,  KC_DEL,   KC_PSCR,  KC_CAPS},                  \
-   {KC_MO_1,  KC_SPC,   KC_INS,   KC_MPLY},                  \
+   {KC_PPLS,  KC_P0,    KC_INS,   KC_MPLY},                  \
    {KC_TAB,   KC_ESC,   KC_NO,    KC_NO},                    \
 }
 
 #define LAYER_2 {                                            \
-   {KC_TO_0,  KC_F1,    KC_F2,    KC_F3},                    \
+   {KC_TO_0,  KC_TO_0,  KC_F2,    KC_F3},                    \
    {KC_F4,    KC_F5,    KC_F6,    KC_F7},                    \
    {KC_F8,    KC_F9,    KC_F10,   KC_F11},                   \
    {KC_F12,   KC_PSCR,  KC_SCRL,  KC_PAUS},                  \
-   {KC_TO_0,  KC_INS,   KC_HOME,  KC_END},                   \
+   {KC_PPLS,  KC_INS,   KC_HOME,  KC_END},                   \
    {KC_PGUP,  KC_PGDN,  KC_NO,    KC_NO},                    \
 }
 
 #define LAYER_3 {                                            \
-   {KC_TO_0,      RGB_MODE_U, RGB_HUI_U,  RGB_HUD_U},        \
-   {RGB_SAI_U,    RGB_SAD_U,  RGB_VAI_U,  RGB_VAD_U},        \
-   {RGB_SPI_U,    RGB_SPD_U,  KC_MS_UP,   KC_MS_DOWN},       \
-   {KC_MS_LEFT,   KC_MS_RIGHT,KC_MS_BTN1, KC_MS_BTN2},       \
-   {KC_TO_0,      KC_MS_BTN3, KC_MS_WH_UP,KC_MS_WH_DOWN},    \
-   {KC_MPLY,      KC_MUTE,    KC_NO,      KC_NO},            \
+   {KC_TO_0,      KC_TO_0,      RGB_MODE_U, RGB_HUI_U},       \
+   {RGB_HUD_U,    RGB_SAI_U,    RGB_SAD_U,  RGB_VAI_U},       \
+   {RGB_VAD_U,    RGB_SPI_U,    RGB_SPD_U,  KC_MS_UP},        \
+   {KC_MS_LEFT,   KC_MS_RIGHT,  KC_MS_BTN1, KC_MS_BTN2},      \
+   {KC_PPLS,      KC_MS_BTN3,   KC_MS_WH_UP,KC_MS_WH_DOWN},   \
+   {KC_MPLY,      KC_MUTE,      KC_NO,      KC_NO},           \
 }
 
 #define KEY_MAPS { LAYER_0, LAYER_1, LAYER_2, LAYER_3, }
