@@ -43,6 +43,8 @@
 #define TAP_DANCE_COUNT         5
 /* DS17Lite 无拨盘，禁用 DIAL 以省 ROM */
 #define NO_DIAL
+/* 灯光模式加档至 12 档（rgb.c 里对应新增 case），仅本板生效，其它板保持 7 档 */
+#define RGB_EXTRA_EFFECTS
 
 /* 空位：(2,0) (4,0) (4,1) 物理不装键 */
 #define IS_EMPTY_CELL(r, c)     (((r) == 2 && (c) == 0) || ((r) == 4 && (c) == 0) || ((r) == 4 && (c) == 1))

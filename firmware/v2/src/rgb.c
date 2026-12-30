@@ -14,6 +14,16 @@
  * ==========================================================================*/
 #define LED_COUNT   RGB_LED_COUNT
 
+/* 灯光模式上限：默认 7 档（DS21/DS22 不变）。DS17Lite 定义 RGB_EXTRA_EFFECTS
+ * 后置 12 档，新增 case 只在精简板编译，其它板字节不受影响。*/
+#ifdef RGB_EXTRA_EFFECTS
+#define RGB_MODE_COUNT   12
+#define RGB_MODE_MAX     11
+#else
+#define RGB_MODE_COUNT   7
+#define RGB_MODE_MAX     6
+#endif
+
 typedef struct { uint8_t g, r, b; } LED_TYPE;   /* GRB 顺序，与 WS2812 库一致 */
 
 typedef struct {
@@ -62,7 +72,7 @@ void rgb_init(void) {
     cfg.val   = storage_read(DF_OFF_RGB + 3);
     cfg.speed = storage_read(DF_OFF_RGB + 4);
     /* 未初始化或旧版 6 档留下的越界 mode（>=7）：一律回到默认并重存 */
-    if (cfg.mode > 6) {
+    if (cfg.mode > RGB_MODE_MAX) {
         cfg.mode = RGB_MODE_DEFAULT; cfg.hue = RGB_HUE_DEFAULT;
         cfg.sat = RGB_SAT_DEFAULT; cfg.val = RGB_VAL_DEFAULT; cfg.speed = RGB_SPD_DEFAULT;
         rgb_save();
@@ -84,7 +94,7 @@ void rgb_set_layer(uint8_t layer) { layer_hue = (uint8_t)(layer * 48); dirty = 1
 
 void rgb_key_action(uint8_t act) {
     switch (act) {
-        case 0: cfg.mode++; if (cfg.mode > 6) cfg.mode = 0; break; /* MODE_U：7 档 */
+        case 0: cfg.mode++; if (cfg.mode > RGB_MODE_MAX) cfg.mode = 0; break; /* MODE_U：全档循环 */
         case 1: cfg.hue += 8; break;
         case 2: cfg.hue -= 8; break;
         case 3: cfg.sat += 8; break;
@@ -102,7 +112,7 @@ void rgb_key_action(uint8_t act) {
 /* VIA custom-value 通道：0=模式 1=色相 2=饱和 3=亮度 4=速度 */
 void rgb_set_value(uint8_t channel, uint8_t value) {
     switch (channel) {
-        case 0: cfg.mode = value % 7; break;
+        case 0: cfg.mode = value % RGB_MODE_COUNT; break;
         case 1: cfg.hue = value; break;
         case 2: cfg.sat = value; break;
         case 3: cfg.val = value; break;
@@ -143,6 +153,13 @@ void rgb_tick(void) {
             case 3: base = (uint8_t)(cfg.hue + c * 48 + anim); break; /* 左右循环：同列同色、逐列相位横向流动。原 (r&1)*128 奇偶行反相会让横向色带被看成上下移动，已移除 */
             case 4: base = (uint8_t)(cfg.hue + r * 48 + (c & 1) * 128 + anim); break; /* 上下循环：同行同色，逐行相位，奇偶列反向 */
             case 5: base = (uint8_t)(cfg.hue + anim + (uint8_t)(r * 10 + c * 14)); break; /* 彩虹流动：按物理坐标斜向相位 */
+#ifdef RGB_EXTRA_EFFECTS
+            case 7: base = (uint8_t)(cfg.hue + (r + c) * 40 + anim); break;               /* 对角流水 */
+            case 8: base = (uint8_t)(cfg.hue + anim + (((r + c) & 1) ? 128 : 0)); break;  /* 棋盘闪烁 */
+            case 9: base = (uint8_t)(cfg.hue + anim + ((r & 1) ? 0 : 128)); break;        /* 双色横带 */
+            case 10: base = (uint8_t)(cfg.hue + r * 64 + anim); break;                    /* 逐行阶梯 */
+            case 11: base = (uint8_t)(cfg.hue + anim + ((c & 1) ? 128 : 0)); break;       /* 左右双色 */
+#endif
             default: base = (uint8_t)(cfg.hue + anim + (c > 2 ? 4 - c : c) * 40); break;  /* 色相波浪：中间列领先向两侧延迟 */
         }
         hsv2rgb(base, cfg.sat, cfg.val, rgb);
