@@ -14,11 +14,11 @@
  * ==========================================================================*/
 #define LED_COUNT   RGB_LED_COUNT
 
-/* 灯光模式上限：三块板统一 7 档（mode 0..6）。DS17Lite 的 RGB_EXTRA_EFFECTS 不再
- * 加扩展档（LT+开关灯已顶满 ROM），仅用来隔离“呼吸灯/开关灯/MODE_U 跳过全关”代码。*/
+/* 灯光模式上限：DS21/DS22 统一 7 档（mode 0..6）逐字节不变；DS17Lite 因要同时容纳
+ * LT/开关灯/呼吸灯，把“全局循环”删掉、删“上下循环”、并把“单色”改成呼吸灯，降为 5 档（mode 0..4）。*/
 #ifdef RGB_EXTRA_EFFECTS
-#define RGB_MODE_COUNT   7
-#define RGB_MODE_MAX     6
+#define RGB_MODE_COUNT   5
+#define RGB_MODE_MAX     4
 #else
 #define RGB_MODE_COUNT   7
 #define RGB_MODE_MAX     6
@@ -38,6 +38,10 @@ static __idata uint8_t layer_hue = 0;
 static __idata uint16_t tick_count = 0;
 static __idata uint8_t dirty = 1;
 __idata uint8_t rgb_fn_flag = 0;      /* MO(FN) 按住标志：LED19 白色（action.c 直接赋值，不开函数省 ROM） */
+#ifdef RGB_EXTRA_EFFECTS
+static __xdata uint8_t rgb_prev = 0;  /* 开关灯前记住的灯效（仅 DS17Lite）；XRAM 充裕，不占已顶满的直接寻址区 */
+static const __code uint8_t rgb_breath[8] = {40, 90, 150, 220, 255, 220, 150, 90}; /* 呼吸幅度查表，anim&7 取相位 */
+#endif
 
 /* 键位 -> LED 编号：来自 board.h 的 RGB_LED_MAP（各板不同），保留备查 */
 #if 0  /* led_map 未被任何函数引用，关链接省 ROM */
@@ -109,6 +113,12 @@ void rgb_key_action(uint8_t act) {
         case 6: cfg.val -= 8; break;
         case 7: cfg.speed += 5; break;                    /* Spd+ */
         case 8: if (cfg.speed >= 5) cfg.speed -= 5; break;/* Spd-：曾缺失，u=20 被误当成 TO2 */
+#ifdef RGB_EXTRA_EFFECTS
+        case 9:                                            /* RGB_TOG(FN+7)：开关轴灯，关↔恢复上次（仅 DS17Lite）*/
+            if (cfg.mode) { rgb_prev = cfg.mode; cfg.mode = 0; }
+            else cfg.mode = rgb_prev ? rgb_prev : RGB_MODE_DEFAULT;
+            break;
+#endif
         default: return;
     }
     dirty = 1;
@@ -153,15 +163,27 @@ void rgb_tick(void) {
         uint8_t base;
         if (cfg.mode == 0) { leds[i].g = leds[i].r = leds[i].b = 0; continue; }
         r = led_rc[i][0]; c = led_rc[i][1];
+#ifdef RGB_EXTRA_EFFECTS
+        /* DS17Lite：删“全局循环”与“上下循环”，单色→呼吸灯（共 5 档）*/
+        uint8_t v = cfg.val;
+        switch (cfg.mode) {
+            case 1: base = cfg.hue; v = rgb_breath[anim & 7]; break; /* 呼吸灯：固定亮度包络表，无乘法 */
+            case 2: base = (uint8_t)(cfg.hue + c * 48 + anim); break; /* 左右循环 */
+            case 3: base = (uint8_t)(cfg.hue + anim + (uint8_t)(r * 10 + c * 14)); break; /* 彩虹流动 */
+            default: base = (uint8_t)(cfg.hue + anim + (c > 2 ? 4 - c : c) * 40); break;  /* 色相波浪 */
+        }
+        hsv2rgb(base, cfg.sat, v, rgb);
+#else
         switch (cfg.mode) {
             case 1: base = cfg.hue; break;                          /* 单色 */
             case 2: base = (uint8_t)(cfg.hue + anim); break;         /* 全局循环：整板同色流转 */
-            case 3: base = (uint8_t)(cfg.hue + c * 48 + anim); break; /* 左右循环：同列同色、逐列相位横向流动。原 (r&1)*128 奇偶行反相会让横向色带被看成上下移动，已移除 */
-            case 4: base = (uint8_t)(cfg.hue + r * 48 + (c & 1) * 128 + anim); break; /* 上下循环：同行同色，逐行相位，奇偶列反向 */
-            case 5: base = (uint8_t)(cfg.hue + anim + (uint8_t)(r * 10 + c * 14)); break; /* 彩虹流动：按物理坐标斜向相位 */
-            default: base = (uint8_t)(cfg.hue + anim + (c > 2 ? 4 - c : c) * 40); break;  /* 色相波浪：中间列领先向两侧延迟 */
+            case 3: base = (uint8_t)(cfg.hue + c * 48 + anim); break; /* 左右循环 */
+            case 4: base = (uint8_t)(cfg.hue + r * 48 + (c & 1) * 128 + anim); break; /* 上下循环 */
+            case 5: base = (uint8_t)(cfg.hue + anim + (uint8_t)(r * 10 + c * 14)); break; /* 彩虹流动 */
+            default: base = (uint8_t)(cfg.hue + anim + (c > 2 ? 4 - c : c) * 40); break;  /* 色相波浪 */
         }
         hsv2rgb(base, cfg.sat, cfg.val, rgb);
+#endif
         leds[i].g = rgb[1]; leds[i].r = rgb[0]; leds[i].b = rgb[2];  /* hsv 出 R,G,B；WS2812 上线 GRB，曾把 R 写进 G 槽→红显绿 */
     }
     if (rgb_fn_flag) { leds[RGB_FN_LED].g = leds[RGB_FN_LED].r = leds[RGB_FN_LED].b = 60; }  /* FN 按住：该板指定灯白色 */

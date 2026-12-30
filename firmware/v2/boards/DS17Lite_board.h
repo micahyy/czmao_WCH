@@ -26,15 +26,14 @@
 }
 
 /* 层 1 = 灯光（按 docs.micah.vip/zh/2_wired/DS17.html §3 逐数字位）：
- *   FN+0=切换灯效(RGB_MOD)  FN+8=饱和+  FN+2=饱和-
+ *   FN+0=切换灯效(RGB_MOD)  FN+7=开关灯(RGB_TOG)  FN+8=饱和+  FN+2=饱和-
  *   FN+4=色相+(HUD)  FN+6=色相-(HUI)  FN+-=亮度+  FN++=亮度-
  *   （触发键已换为 NUM，宽平 “0” 键腾出来放 RGB_MOD，与 DS17 一致）。
- *   FN+7 开关灯(RGB_TOG) / FN+*+- NK_TOGG / 恢复出厂层因与 LT 争 ROM 已删，
- *   恢复出厂、Bootloader 保留在驱动“系统”页按钮。*/
+ *   恢复出厂因与 LT+呼吸争 ROM 已删键，保留在驱动“系统”页按钮；FN+*+- NK_TOGG 本板无键码→留空。*/
 #define LAYER_1 {                                            \
    {RGB_VAI_U,  KC_NO,      KC_NO,      KC_NO},              \
-   {RGB_VAD_U,  KC_NO,      RGB_SAI_U,  KC_NO},              \
-   {KC_NO,      RGB_HUD_U,  KC_NO,      RGB_HUI_U},          \
+   {RGB_VAD_U,  RGB_TOG_U,  RGB_SAI_U,  KC_NO},              \
+   {KC_NO,      RGB_HUD_U,  KC_NO,      RGB_HUI_U},         \
    {RGB_MODE_U, KC_NO,      RGB_SAD_U,  KC_NO},              \
    {KC_NO,      KC_NO,      KC_NO,      KC_NO},              \
 }
@@ -81,7 +80,7 @@
 
 #define RGB_FN_LED  0         /* FN 触发键 = NUM (0,1) 那颗灯（层 1 激活时亮白）*/
 
-#define RGB_MODE_DEFAULT    3
+#define RGB_MODE_DEFAULT    2
 #define RGB_HUE_DEFAULT     120
 #define RGB_SAT_DEFAULT     255
 #define RGB_VAL_DEFAULT     100

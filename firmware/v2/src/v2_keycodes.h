@@ -32,7 +32,9 @@ enum v2_user_keycodes {
     KC_TO_2,
     KC_TO_3,
     KC_MO_2,
-    KC_MO_3
+    KC_MO_3,
+
+    RGB_TOG_U        /* 16：开关轴灯（关↔恢复上次），对应 DS17 FN+7=RGB_TOG；恢复出厂已删键，走驱动系统页 */
 #else
     DIAL_CCW = QK_KB_0,
     DIAL_BUTTON,

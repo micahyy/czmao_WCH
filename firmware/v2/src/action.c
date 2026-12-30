@@ -113,6 +113,7 @@ static void press_code(uint16_t kc) {
         if (kc == KC_MO_1) { momentary_mask |= (1 << 1); rgb_fn_flag = 1; layer_changed = true; return; }
         if (kc == KC_MO_2) { momentary_mask |= (1 << 2); rgb_fn_flag = 1; layer_changed = true; return; }
         if (kc == KC_MO_3) { momentary_mask |= (1 << 3); rgb_fn_flag = 1; layer_changed = true; return; }
+        if (kc == RGB_TOG_U) { rgb_key_action(9); return; }   /* FN+7 开关轴灯；恢复出厂已删键（走驱动系统页 channel6） */
         return;
 #else
         uint8_t u = (uint8_t)(kc - QK_KB_0);
