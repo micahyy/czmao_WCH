@@ -23,30 +23,36 @@
    {KC_NO,    KC_NO,    KC_PDOT,  KC_PENT},                  \
 }
 
+/* 层 1 = 灯光（按 docs.micah.vip/zh/2_wired/DS17.html §3 的数字位对应）：
+ *   FN+8=饱和+  FN+2=饱和-  FN+4=色相+(HUD)  FN+6=色相-(HUI)
+ *   FN+-=亮度+  FN++=亮度-  FN+7=切换灯效(RGB_MOD，本板 P0 兼 FN 触发键，
+ *   文档里的 0 位没处放，暂放 7）；FN+7本应的 RGB_TOG 开关、FN+*+- 的 NK_TOGG
+ *   本板无键码→留空。FN+3 = TO(3) 进恢复出厂层（DS17 在第 7 层，按要求改放第 3 层）。*/
 #define LAYER_1 {                                            \
-   {RGB_VAI_U,  RGB_MODE_U, RGB_HUI_U,  RGB_HUD_U},          \
-   {RGB_VAD_U,  RGB_SAI_U,  RGB_SAD_U,  RGB_SPI_U},          \
-   {KC_NO,      RGB_SPD_U,  KC_TO_2,    KC_NO},              \
-   {KC_MO_1,    KC_NO,      KC_NO,      KC_NO},              \
+   {RGB_VAI_U,  KC_NO,      KC_NO,      KC_NO},              \
+   {RGB_VAD_U,  RGB_MODE_U, RGB_SAI_U,  KC_NO},              \
+   {KC_NO,      RGB_HUD_U,  KC_NO,      RGB_HUI_U},          \
+   {KC_MO_1,    KC_NO,      RGB_SAD_U,  KC_TO_3},            \
    {KC_NO,      KC_NO,      KC_NO,      KC_NO},              \
 }
 
-/* 层 2 = 系统（对齐 DS17 [2]）：只放进 Bootloader + TO(3) 转恢复出厂层 + MO(1)，其余留空。*/
+/* 层 2 = 本板按 DS17 文档无系统层（Bootloader 走驱动“系统”菜单），整层留空供用户自编。*/
 #define LAYER_2 {                                            \
-   {KC_V2_BOOT, KC_NO,      KC_NO,      KC_NO},              \
-   {KC_TO_3,    KC_NO,      KC_NO,      KC_NO},              \
    {KC_NO,      KC_NO,      KC_NO,      KC_NO},              \
-   {KC_MO_1,    KC_NO,      KC_NO,      KC_NO},              \
+   {KC_NO,      KC_NO,      KC_NO,      KC_NO},              \
+   {KC_NO,      KC_NO,      KC_NO,      KC_NO},              \
+   {KC_NO,      KC_NO,      KC_NO,      KC_NO},              \
    {KC_NO,      KC_NO,      KC_NO,      KC_NO},              \
 }
 
-/* 层 3 = 恢复出厂设置：只放恢复出厂键 + MO(1)，其余留空。*/
+/* 层 3 = 恢复出厂（对应 DS17 “第 7 层 ENTER”），只放：
+ *   ENTER(4,3)=恢复出厂、FN(3,0)=回灯光层、NUM(0,1)=回数字，其余留空。*/
 #define LAYER_3 {                                            \
-   {KC_V2_FACTORY, KC_NO,   KC_NO,      KC_NO},              \
+   {KC_NO,      KC_TO_0,    KC_NO,      KC_NO},              \
    {KC_NO,      KC_NO,      KC_NO,      KC_NO},              \
    {KC_NO,      KC_NO,      KC_NO,      KC_NO},              \
    {KC_MO_1,    KC_NO,      KC_NO,      KC_NO},              \
-   {KC_NO,      KC_NO,      KC_NO,      KC_NO},              \
+   {KC_NO,      KC_NO,      KC_NO,      KC_V2_FACTORY},      \
 }
 
 #define KEY_MAPS { LAYER_0, LAYER_1, LAYER_2, LAYER_3, }
