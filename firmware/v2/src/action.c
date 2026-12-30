@@ -98,6 +98,16 @@ static void handle_mods(uint16_t kc, uint8_t down) {
 static void press_code(uint16_t kc) {
     uint8_t hi = (uint8_t)(kc >> 8), lo = (uint8_t)kc;
     if (kc >= QK_KB_0 && kc < QK_KB_0 + CUSTOM_KEYCODE_COUNT) {
+#ifdef COMPACT_KEYMAP
+        /* DS17Lite 精简表：按符号判定，不依赖硬编下标（拨盘/TD 已从枚举剔除） */
+        if (kc >= RGB_MODE_U && kc <= RGB_SPD_U) { rgb_key_action((uint8_t)(kc - RGB_MODE_U)); return; }
+        if (kc >= KC_TO_0 && kc <= KC_TO_1) { base_layer = (uint8_t)(kc - KC_TO_0); layer_changed = true; return; }
+        if (kc >= KC_TO_2 && kc <= KC_TO_3) { base_layer = (uint8_t)(kc - KC_TO_2 + 2); layer_changed = true; return; }
+        if (kc == KC_MO_1) { momentary_mask |= (1 << 1); rgb_fn_flag = 1; layer_changed = true; return; }
+        if (kc == KC_MO_2) { momentary_mask |= (1 << 2); rgb_fn_flag = 1; layer_changed = true; return; }
+        if (kc == KC_MO_3) { momentary_mask |= (1 << 3); rgb_fn_flag = 1; layer_changed = true; return; }
+        return;
+#else
         uint8_t u = (uint8_t)(kc - QK_KB_0);
         if (u >= 3 && u <= 6) {                 /* TO0/TO1/MO0/MO1 */
             if (u <= 4) base_layer = (uint8_t)(u - 3);
@@ -125,6 +135,7 @@ static void press_code(uint16_t kc) {
         /* RGB 控制 u=12..20（Mode/Hue±/Sat±/Val±/Spd±，曾误写 12..18 漏掉 Spd） */
         if (u >= 12 && u <= 20) { rgb_key_action((uint8_t)(u - 12)); return; }
         return;
+#endif
     }
     if (kc >= KC_M0 && kc <= KC_M7) {
         play_slot = (uint8_t)(kc - KC_M0);
@@ -179,6 +190,12 @@ static void press_code(uint16_t kc) {
 
 static void release_code(uint16_t kc) {
     if (kc >= QK_KB_0 && kc < QK_KB_0 + CUSTOM_KEYCODE_COUNT) {
+#ifdef COMPACT_KEYMAP
+        if (kc == KC_MO_1) { momentary_mask &= ~(1 << 1); rgb_fn_flag = 0; layer_changed = true; }
+        else if (kc == KC_MO_2) { momentary_mask &= ~(1 << 2); rgb_fn_flag = 0; layer_changed = true; }
+        else if (kc == KC_MO_3) { momentary_mask &= ~(1 << 3); rgb_fn_flag = 0; layer_changed = true; }
+        return;   /* TO / RGB 无松开动作 */
+#else
         uint8_t u = (uint8_t)(kc - QK_KB_0);
         if (u >= 3 && u <= 6) {
             if (u <= 4) { /* TO 无松开动作 */ }
@@ -198,6 +215,7 @@ static void release_code(uint16_t kc) {
 #else
         if (u == 1) { host_mouse_button(3, false); return; }
         return;
+#endif
 #endif
     }
     if (kc >= KC_M0 && kc <= KC_M7) return;

@@ -2,12 +2,38 @@
 /* ============================================================================
  * DS22Lite v2 自定义键码 —— 数值与 QMK/VIA 完全一致，保证旧 VIA 网页能直接改键
  * ==========================================================================*/
+#include "config.h"      /* COMPACT_KEYMAP / NO_DIAL 等板级开关需先可见 */
 #include "keycodes.h"
 
 /* QMK 自定义键区起点；VIA 的 customKeycodes 下标 = 0x7E00 + i */
 #define QK_KB_0                 0x7E00
 
+/* COMPACT_KEYMAP（仅 DS17Lite 定义）：本板无拨盘、TD 已整链路移除，
+ * 把这些占位从枚举里彻底剔除，让 VIA 调色板只剩真正可用的键。
+ * 精简后下标与全量不同，故 action.c 用符号化分发（非硬编 12..20）。
+ * DS21Lite/DS22Lite 不定义此宏，走全量枚举，产物与旧版逐字节一致、
+ * 无需重刷。 */
 enum v2_user_keycodes {
+#ifdef COMPACT_KEYMAP
+    KC_TO_0 = QK_KB_0,
+    KC_TO_1,
+    KC_MO_1,
+
+    RGB_MODE_U,
+    RGB_HUI_U,
+    RGB_HUD_U,
+    RGB_SAI_U,
+    RGB_SAD_U,
+    RGB_VAI_U,
+    RGB_VAD_U,
+    RGB_SPI_U,
+    RGB_SPD_U,
+
+    KC_TO_2,
+    KC_TO_3,
+    KC_MO_2,
+    KC_MO_3,
+#else
     DIAL_CCW = QK_KB_0,
     DIAL_BUTTON,
     DIAL_CW,
@@ -38,6 +64,7 @@ enum v2_user_keycodes {
     KC_TO_3,
     KC_MO_2,
     KC_MO_3,
+#endif
 };
 
 /* 动态宏：QMK QK_MACRO 区 */
