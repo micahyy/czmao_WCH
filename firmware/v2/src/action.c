@@ -119,6 +119,7 @@ static void press_code(uint16_t kc) {
 #endif
             soft_reset(); return; }
         if (kc == KC_V2_BOOT) { host_keyboard_clear(); bootloader_jump(); return; }
+        if (kc == RGB_TOG_U) { rgb_key_action(9); return; }   /* 开关轴灯 */
         return;
 #else
         uint8_t u = (uint8_t)(kc - QK_KB_0);

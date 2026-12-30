@@ -36,6 +36,8 @@ enum v2_user_keycodes {
 
     KC_V2_FACTORY,   /* 16：恢复出厂设置（本板原来只能从菜单触发，现可做键）*/
     KC_V2_BOOT,      /* 17：进入 Bootloader */
+
+    RGB_TOG_U,       /* 18：开关轴灯（关↔恢复上次灯效），对应 DS17 的 RGB_TOG */
 #else
     DIAL_CCW = QK_KB_0,
     DIAL_BUTTON,

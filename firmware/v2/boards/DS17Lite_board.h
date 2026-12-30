@@ -24,13 +24,13 @@
 }
 
 /* 层 1 = 灯光（按 docs.micah.vip/zh/2_wired/DS17.html §3 的数字位对应）：
- *   FN+8=饱和+  FN+2=饱和-  FN+4=色相+(HUD)  FN+6=色相-(HUI)
- *   FN+-=亮度+  FN++=亮度-  FN+7=切换灯效(RGB_MOD，本板 P0 兼 FN 触发键，
- *   文档里的 0 位没处放，暂放 7）；FN+7本应的 RGB_TOG 开关、FN+*+- 的 NK_TOGG
- *   本板无键码→留空。FN+3 = TO(3) 进恢复出厂层（DS17 在第 7 层，按要求改放第 3 层）。*/
+ *   FN+7=开关灯(RGB_TOG)  FN+8=饱和+  FN+2=饱和-  FN+4=色相+(HUD)  FN+6=色相-(HUI)
+ *   FN+-=亮度+  FN++=亮度-  FN+9=切换灯效(RGB_MOD；本板 P0 兼 FN 触发键，
+ *   文档的 0 位没处放，改放 9）；FN+*+- 的 NK_TOGG 本板无键码→留空。
+ *   FN+3 = TO(3) 进恢复出厂层（DS17 在第 7 层，按要求改放第 3 层）。*/
 #define LAYER_1 {                                            \
    {RGB_VAI_U,  KC_NO,      KC_NO,      KC_NO},              \
-   {RGB_VAD_U,  RGB_MODE_U, RGB_SAI_U,  KC_NO},              \
+   {RGB_VAD_U,  RGB_TOG_U,  RGB_SAI_U,  RGB_MODE_U},         \
    {KC_NO,      RGB_HUD_U,  KC_NO,      RGB_HUI_U},          \
    {KC_MO_1,    KC_NO,      RGB_SAD_U,  KC_TO_3},            \
    {KC_NO,      KC_NO,      KC_NO,      KC_NO},              \
