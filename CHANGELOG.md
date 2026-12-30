@@ -15,6 +15,8 @@
 ### Changed
 - v2 三块板（DS22Lite / DS21Lite / DS17Lite）彻底独立：共享 `src/` + 各板独立工具链入口。
 - README 由单板文档改为多板总览（板对比表、各板构建/校验命令、新增板流程）。
+- **DS17Lite** 功能层重排以对齐 DS17：层[1]=灯光、层[2]=系统（进 Bootloader）、层[3]=恢复出厂设置（本板不支持的 NKRO 等留空）；新增 `KC_V2_FACTORY` / `KC_V2_BOOT` 两个精简键码（仅 COMPACT 分支，DS21/DS22 逐字节不变）。ROM 14322/14336。
+- **DS17Lite** 灯效经 `RGB_EXTRA_EFFECTS` 由 7 档拓到 12 档（新增对角流水/棋盘闪烁/双色横带/逐行阶梯/左右双色）；DS21/DS22 保持 7 档不变。
 
 ### Fixed
 - **DS22Lite 满档 ROM 溢出**：DS21 引入的 LT 状态机此前无条件编入共用 `action.c`，把不用 LT 的 DS22 顶到 14469 > 14336 链接失败。用 `#ifdef ENABLE_LAYER_TAP` 按板隔离后，DS22 满档回到 14293，DS21（启用 LT）保持 14323。
