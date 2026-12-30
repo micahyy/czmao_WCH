@@ -78,7 +78,7 @@
     {3, 0}, {4, 2},                                          \
 }
 
-#define RGB_FN_LED  0         /* FN 触发键 = NUM (0,1) 那颗灯（层 1 激活时亮白）*/
+#define RGB_FN_LED  0         /* LED0 = NUM (0,1) 那颗灯：本板用作 NumLock 指示灯（层指示灯已取消）*/
 
 #define RGB_MODE_DEFAULT    2
 #define RGB_HUE_DEFAULT     120

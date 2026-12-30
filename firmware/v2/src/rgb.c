@@ -4,6 +4,7 @@
 #include "board.h"
 #include "storage.h"
 #include "rgb.h"
+#include "host.h"
 #include "usb/USBHID.h"
 #include <WS2812.h>
 #include <Arduino.h>
@@ -186,7 +187,14 @@ void rgb_tick(void) {
 #endif
         leds[i].g = rgb[1]; leds[i].r = rgb[0]; leds[i].b = rgb[2];  /* hsv 出 R,G,B；WS2812 上线 GRB，曾把 R 写进 G 槽→红显绿 */
     }
+#ifdef RGB_EXTRA_EFFECTS
+    /* DS17Lite：LED0（NUM 键那颗灯）改作 NumLock 指示灯，取消层指示灯。
+     * host_leds 由 main 循环每 50ms 从 HID LED 报告刷新，bit0=NumLock。
+     * cfg.mode==0（全关/开关灯熄灭）时指示灯一并熄灭。*/
+    if (cfg.mode && (host_leds & 0x01)) { leds[RGB_FN_LED].g = leds[RGB_FN_LED].r = leds[RGB_FN_LED].b = 60; }
+#else
     if (rgb_fn_flag) { leds[RGB_FN_LED].g = leds[RGB_FN_LED].r = leds[RGB_FN_LED].b = 60; }  /* FN 按住：该板指定灯白色 */
+#endif
     neopixel_show_P1_0((__xdata uint8_t *)leds, LED_COUNT * 3);
     dirty = 0;
 }
