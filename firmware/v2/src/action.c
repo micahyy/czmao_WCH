@@ -113,13 +113,6 @@ static void press_code(uint16_t kc) {
         if (kc == KC_MO_1) { momentary_mask |= (1 << 1); rgb_fn_flag = 1; layer_changed = true; return; }
         if (kc == KC_MO_2) { momentary_mask |= (1 << 2); rgb_fn_flag = 1; layer_changed = true; return; }
         if (kc == KC_MO_3) { momentary_mask |= (1 << 3); rgb_fn_flag = 1; layer_changed = true; return; }
-        if (kc == KC_V2_FACTORY) { keymap_reset_default();
-#if !defined(ROLLBACK) && !defined(NO_PERSIST)
-            action_factory_reset();
-#endif
-            soft_reset(); return; }
-        if (kc == KC_V2_BOOT) { host_keyboard_clear(); bootloader_jump(); return; }
-        if (kc == RGB_TOG_U) { rgb_key_action(9); return; }   /* 开关轴灯 */
         return;
 #else
         uint8_t u = (uint8_t)(kc - QK_KB_0);

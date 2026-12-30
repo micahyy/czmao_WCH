@@ -14,11 +14,11 @@
  * ==========================================================================*/
 #define LED_COUNT   RGB_LED_COUNT
 
-/* 灯光模式上限：默认 7 档（DS21/DS22 不变）。DS17Lite 定义 RGB_EXTRA_EFFECTS
- * 后置 10 档，新增 case 只在精简板编译，其它板字节不受影响。*/
+/* 灯光模式上限：三块板统一 7 档（mode 0..6）。DS17Lite 的 RGB_EXTRA_EFFECTS 不再
+ * 加扩展档（LT+开关灯已顶满 ROM），仅用来隔离“呼吸灯/开关灯/MODE_U 跳过全关”代码。*/
 #ifdef RGB_EXTRA_EFFECTS
-#define RGB_MODE_COUNT   10
-#define RGB_MODE_MAX     9
+#define RGB_MODE_COUNT   7
+#define RGB_MODE_MAX     6
 #else
 #define RGB_MODE_COUNT   7
 #define RGB_MODE_MAX     6
@@ -38,9 +38,6 @@ static __idata uint8_t layer_hue = 0;
 static __idata uint16_t tick_count = 0;
 static __idata uint8_t dirty = 1;
 __idata uint8_t rgb_fn_flag = 0;      /* MO(FN) 按住标志：LED19 白色（action.c 直接赋值，不开函数省 ROM） */
-#ifdef RGB_EXTRA_EFFECTS
-static __xdata uint8_t rgb_prev = 0;  /* 开关灯前记住的灯效（仅 DS17Lite）；XRAM 充裕，不占已顶满的直接寻址区 */
-#endif
 
 /* 键位 -> LED 编号：来自 board.h 的 RGB_LED_MAP（各板不同），保留备查 */
 #if 0  /* led_map 未被任何函数引用，关链接省 ROM */
@@ -97,7 +94,13 @@ void rgb_set_layer(uint8_t layer) { layer_hue = (uint8_t)(layer * 48); dirty = 1
 
 void rgb_key_action(uint8_t act) {
     switch (act) {
-        case 0: cfg.mode++; if (cfg.mode > RGB_MODE_MAX) cfg.mode = 0; break; /* MODE_U：全档循环 */
+        case 0:
+#ifdef RGB_EXTRA_EFFECTS
+            cfg.mode++; if (cfg.mode > RGB_MODE_MAX) cfg.mode = 1; /* MODE_U：循环跳过全关 */
+#else
+            cfg.mode++; if (cfg.mode > RGB_MODE_MAX) cfg.mode = 0; /* MODE_U：全档循环 */
+#endif
+            break;
         case 1: cfg.hue += 8; break;
         case 2: cfg.hue -= 8; break;
         case 3: cfg.sat += 8; break;
@@ -106,12 +109,6 @@ void rgb_key_action(uint8_t act) {
         case 6: cfg.val -= 8; break;
         case 7: cfg.speed += 5; break;                    /* Spd+ */
         case 8: if (cfg.speed >= 5) cfg.speed -= 5; break;/* Spd-：曾缺失，u=20 被误当成 TO2 */
-#ifdef RGB_EXTRA_EFFECTS
-        case 9:                                            /* RGB_TOG：开关轴灯，关↔恢复上次（仅 DS17Lite，勿污染 DS21/22）*/
-            if (cfg.mode) { rgb_prev = cfg.mode; cfg.mode = 0; }
-            else cfg.mode = rgb_prev ? rgb_prev : RGB_MODE_DEFAULT;
-            break;
-#endif
         default: return;
     }
     dirty = 1;
@@ -162,11 +159,6 @@ void rgb_tick(void) {
             case 3: base = (uint8_t)(cfg.hue + c * 48 + anim); break; /* 左右循环：同列同色、逐列相位横向流动。原 (r&1)*128 奇偶行反相会让横向色带被看成上下移动，已移除 */
             case 4: base = (uint8_t)(cfg.hue + r * 48 + (c & 1) * 128 + anim); break; /* 上下循环：同行同色，逐行相位，奇偶列反向 */
             case 5: base = (uint8_t)(cfg.hue + anim + (uint8_t)(r * 10 + c * 14)); break; /* 彩虹流动：按物理坐标斜向相位 */
-#ifdef RGB_EXTRA_EFFECTS
-            case 7: base = (uint8_t)(cfg.hue + (r + c) * 40 + anim); break;               /* 对角流水 */
-            case 8: base = (uint8_t)(cfg.hue + anim + (((r + c) & 1) ? 128 : 0)); break;  /* 棋盘闪烁 */
-            case 9: base = (uint8_t)(cfg.hue + anim + ((r & 1) ? 0 : 128)); break;        /* 双色横带 */
-#endif
             default: base = (uint8_t)(cfg.hue + anim + (c > 2 ? 4 - c : c) * 40); break;  /* 色相波浪：中间列领先向两侧延迟 */
         }
         hsv2rgb(base, cfg.sat, cfg.val, rgb);

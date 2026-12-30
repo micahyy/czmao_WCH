@@ -34,20 +34,22 @@
 
 /* ---- 功能开关 ------------------------------------------------------------ */
 #define LAYER_COUNT             4
-/* 精简键码表：无拨盘、TD 已移除，调色板只留 TO/MO/RGB + 恢复出厂/Bootloader/开关灯 共 19 项，
+/* 精简键码表：无拨盘、TD 已移除，调色板只留 TO/MO/RGB 共 16 项（恢复出厂/Boot/开关灯
+ * 键因与 LT 争 ROM 已删，前两者保留在驱动「系统」页按钮），
  * 与 DS17Lite_v2_via.json 的 customKeycodes 下标一一对应（action.c 走符号化分发） */
 #define COMPACT_KEYMAP
-#define CUSTOM_KEYCODE_COUNT    19         /* 与 DS17Lite_v2_via.json 下标一一对应 */
+#define CUSTOM_KEYCODE_COUNT    16         /* 与 DS17Lite_v2_via.json 下标一一对应 */
 #define MACRO_COUNT             8
 #define MACRO_LEN               8
 #define TAP_DANCE_COUNT         5
 /* DS17Lite 无拨盘，禁用 DIAL 以省 ROM */
 #define NO_DIAL
-/* 灯光模式加档至 10 档（rgb.c 里对应新增 case），仅本板生效，其它板保持 7 档 */
+/* 灯效：LT(176B) 后 ROM 很紧，保持基础 7 档（无扩展档）；RGB_EXTRA_EFFECTS 仅用于隔离
+ * “MODE_U 循环跳过全关” 代码（呼吸灯/开关灯因与 LT 互斥已删）*/
 #define RGB_EXTRA_EFFECTS
-/* FN 触发键 = MO(1) 放在 NUM (0,1)，腾出宽平“0”键做切换灯效（对齐 DS17 的 FN+0=RGB_MOD）。
- * 不用 LT：LT 状态机实测要 176B，本板 14336 容纳不下（即使退回 7 档仍超）；
- * 代价：NUM 短按不再切 NumLock（可用其它键盘切，见 DS17 文档 §6）。*/
+/* FN 触发键 = LT(1,KC_NUM) 放在 NUM (0,1)（同 DS17/DS21）：短按切 NumLock、长按进层 1。
+ * LT 实测吃 176B，本板 ROM 不够同时容纳呼吸灯，故按用户选择保 LT、删呼吸灯。*/
+#define ENABLE_LAYER_TAP
 
 /* 空位：(2,0) (4,0) (4,1) 物理不装键 */
 #define IS_EMPTY_CELL(r, c)     (((r) == 2 && (c) == 0) || ((r) == 4 && (c) == 0) || ((r) == 4 && (c) == 1))
