@@ -33,6 +33,9 @@ enum v2_user_keycodes {
     KC_TO_3,
     KC_MO_2,
     KC_MO_3,
+
+    KC_V2_FACTORY,   /* 16：恢复出厂设置（本板原来只能从菜单触发，现可做键）*/
+    KC_V2_BOOT,      /* 17：进入 Bootloader */
 #else
     DIAL_CCW = QK_KB_0,
     DIAL_BUTTON,

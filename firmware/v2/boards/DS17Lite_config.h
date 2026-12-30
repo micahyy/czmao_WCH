@@ -34,10 +34,10 @@
 
 /* ---- 功能开关 ------------------------------------------------------------ */
 #define LAYER_COUNT             4
-/* 精简键码表：无拨盘、TD 已移除，调色板只留 TO/MO/RGB 共 16 项，
+/* 精简键码表：无拨盘、TD 已移除，调色板只留 TO/MO/RGB + 恢复出厂/Bootloader 共 18 项，
  * 与 DS17Lite_v2_via.json 的 customKeycodes 下标一一对应（action.c 走符号化分发） */
 #define COMPACT_KEYMAP
-#define CUSTOM_KEYCODE_COUNT    16         /* 与 DS17Lite_v2_via.json 下标一一对应 */
+#define CUSTOM_KEYCODE_COUNT    18         /* 与 DS17Lite_v2_via.json 下标一一对应 */
 #define MACRO_COUNT             8
 #define MACRO_LEN               8
 #define TAP_DANCE_COUNT         5

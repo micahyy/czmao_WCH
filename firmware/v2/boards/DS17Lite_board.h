@@ -24,27 +24,31 @@
 }
 
 #define LAYER_1 {                                            \
-   {KC_TO_0,  KC_MUTE,  KC_VOLD,  KC_VOLU},                  \
-   {KC_DEL,   KC_UP,    KC_END,   KC_BSPC},                  \
-   {KC_NO,    KC_LEFT,  KC_DOWN,  KC_RIGHT},                 \
-   {KC_MO_1,  KC_ENT,   KC_PGDN,  KC_PGUP},                  \
-   {KC_NO,    KC_NO,    KC_DEL,   KC_SPC},                   \
+   {RGB_VAI_U,  RGB_MODE_U, RGB_HUI_U,  RGB_HUD_U},          \
+   {RGB_VAD_U,  RGB_SAI_U,  RGB_SAD_U,  RGB_SPI_U},          \
+   {KC_NO,      RGB_SPD_U,  KC_TO_2,    KC_TO_0},            \
+   {KC_MO_1,    KC_TO_0,    KC_TO_0,    KC_TO_0},            \
+   {KC_NO,      KC_NO,      KC_TO_0,    KC_TO_0},            \
 }
 
+/* 层 2 = 系统（对齐 DS17 [2]）：进 Bootloader；NKRO 本板不支持→留空；
+ * KC_TO_2 里的 TO(3) 转恢复出厂层，MO(1) 回灯光层，其余回数字。*/
 #define LAYER_2 {                                            \
-   {KC_TO_0,  KC_F1,    KC_F2,    KC_F3},                    \
-   {KC_F4,    KC_F5,    KC_F6,    KC_F7},                    \
-   {KC_NO,    KC_F8,    KC_F9,    KC_F10},                   \
-   {KC_TO_0,  KC_F11,   KC_F12,   KC_PSCR},                  \
-   {KC_NO,    KC_NO,    KC_INS,   KC_CAPS},                  \
+   {KC_V2_BOOT, KC_TO_0,    KC_TO_0,    KC_TO_0},            \
+   {KC_TO_3,    KC_TO_0,    KC_TO_0,    KC_TO_0},            \
+   {KC_NO,      KC_TO_0,    KC_TO_0,    KC_TO_0},            \
+   {KC_MO_1,    KC_TO_0,    KC_TO_0,    KC_TO_0},            \
+   {KC_NO,      KC_NO,      KC_TO_0,    KC_TO_0},            \
 }
 
+/* 层 3 = 恢复出厂设置（用户要求从 DS17 的深层挪到此层）：
+ * P-(0,0)=恢复出厂，MO(1) 回灯光层，其余 TO(0) 回数字。*/
 #define LAYER_3 {                                            \
-   {KC_TO_0,      RGB_MODE_U, RGB_HUI_U,  RGB_HUD_U},        \
-   {RGB_SAI_U,    RGB_SAD_U,  RGB_VAI_U,  RGB_VAD_U},        \
-   {KC_NO,        RGB_SPI_U,  RGB_SPD_U,  KC_MS_UP},         \
-   {KC_TO_0,      KC_MS_BTN1, KC_MS_BTN2, KC_MS_BTN3},       \
-   {KC_NO,        KC_NO,      KC_MS_WH_UP,KC_MS_WH_DOWN},    \
+   {KC_V2_FACTORY, KC_TO_0, KC_TO_0,    KC_TO_0},            \
+   {KC_TO_0,    KC_TO_0,    KC_TO_0,    KC_TO_0},            \
+   {KC_NO,      KC_TO_0,    KC_TO_0,    KC_TO_0},            \
+   {KC_MO_1,    KC_TO_0,    KC_TO_0,    KC_TO_0},            \
+   {KC_NO,      KC_NO,      KC_TO_0,    KC_TO_0},            \
 }
 
 #define KEY_MAPS { LAYER_0, LAYER_1, LAYER_2, LAYER_3, }

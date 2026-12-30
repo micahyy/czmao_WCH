@@ -13,6 +13,13 @@
 #include "v2_keycodes.h"
 #include <Arduino.h>
 
+/* DS17Lite 恢复出厂/Bootloader 键码需调用的系统函数（定义在 via.c/USB 层）*/
+extern void bootloader_jump(void);
+extern void soft_reset(void);
+#if !defined(ROLLBACK) && !defined(NO_PERSIST)
+void action_factory_reset(void);
+#endif
+
 /* ============================================================================
  * 动作引擎：v1 被砍的功能这里全捡回来。
  *   层：TO(n) 切换 / MO(n) 按住（框架缺陷修复：按下的键按当前层解释）
@@ -106,6 +113,12 @@ static void press_code(uint16_t kc) {
         if (kc == KC_MO_1) { momentary_mask |= (1 << 1); rgb_fn_flag = 1; layer_changed = true; return; }
         if (kc == KC_MO_2) { momentary_mask |= (1 << 2); rgb_fn_flag = 1; layer_changed = true; return; }
         if (kc == KC_MO_3) { momentary_mask |= (1 << 3); rgb_fn_flag = 1; layer_changed = true; return; }
+        if (kc == KC_V2_FACTORY) { keymap_reset_default();
+#if !defined(ROLLBACK) && !defined(NO_PERSIST)
+            action_factory_reset();
+#endif
+            soft_reset(); return; }
+        if (kc == KC_V2_BOOT) { host_keyboard_clear(); bootloader_jump(); return; }
         return;
 #else
         uint8_t u = (uint8_t)(kc - QK_KB_0);
